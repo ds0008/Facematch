@@ -45,6 +45,7 @@ Look at `details` first:
 
 - `No human faces detected` means no faces were returned for the comparison document. Check `faces_found`, which will be `0`, and also check that the file could be read, as an unreadable file can end up with this same message.
 - `No primary face available for comparison` means the reference side had no face to compare against. Check `primary_faces_detected` for the role.
+- `Error processing document` means an exception was caught while extracting pages or detecting faces for that comparison document. Matching is skipped for that file even if a face was already found on an earlier page, and processing continues with the next document. Check that the file opens locally before retrying; the underlying exception text is not included in the report.
 - `Comparison failed (unknown error)` means something went wrong while processing, rather than a face simply being absent.
 - `Comparison complete` means the comparison ran. Only then does `is_match: false` mean the best pair did not pass the configured threshold.
 

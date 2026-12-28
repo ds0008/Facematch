@@ -74,3 +74,19 @@ class FolderInputTest(unittest.TestCase):
                 self.assertEqual([d.original_filename for d in applicant.primary_docs], primary)
                 self.assertEqual([d.original_filename for d in applicant.comparison_docs], comparison)
                 self.assertEqual(people["co-applicant"].primary_docs[0].original_filename, "record.pdf")
+
+    def test_files_in_nested_folders_are_ignored(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for folder, direct, nested in (
+                ("primary", "id.pdf", "old-id.pdf"),
+                ("compare_with", "photo.jpg", "old-photo.jpg"),
+            ):
+                base = root / "applicant" / folder
+                (base / "archive").mkdir(parents=True)
+                (base / direct).touch()
+                (base / "archive" / nested).touch()
+
+            applicant, = FolderInputHandler(tmp).get_applicants()
+            self.assertCountEqual([d.original_filename for d in applicant.primary_docs], ["id.pdf"])
+            self.assertCountEqual([d.original_filename for d in applicant.comparison_docs], ["photo.jpg"])

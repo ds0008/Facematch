@@ -69,4 +69,30 @@ The [analyzer](../src/face_engine/analyzer.py) compares cosine distance with a d
 | Critical error during processing | Check stderr. The CLI exits nonzero without writing a report or changing an existing one. |
 | Fewer results than expected in a successful report | Check each role and document for skipped inputs or comparison failures. |
 
+### Folder names and report roles
+
+In folder mode, the [folder reader](../src/input_handlers/folder_handler.py) yields every non-hidden top-level directory using its folder name as the role. The [CLI](../main.py) then lowercases that role name and only includes folders named `applicant` (placed in `applicant`) or containing `applicant` with another suffix/prefix such as `co-applicant` or `coapplicant1` (placed in `co_applicants`). Any other folder name — for example `customer/` — still appears in the reader output, but is dropped when building the JSON report.
+
+Example layout using fictional filenames:
+
+```text
+documents/
+  applicant/
+    primary/id.jpg
+    compare_with/photo.jpg
+  co-applicant/
+    primary/co-id.jpg
+    compare_with/co-photo.jpg
+```
+
+Depending on which top-level folders exist under `documents/`:
+
+| Folders present | Result |
+| --- | --- |
+| `customer/` only | Exits nonzero with `Error: No applicant or co-applicant roles found in documents. Check that folder or role names use "applicant" or "co-applicant".` and leaves any existing output report unchanged. |
+| `applicant/` and `customer/` | Exits `0` and writes a report containing `applicant`, while omitting `customer`. |
+| `co-applicant/` only | Exits `0` and writes a successful report with `"applicant": null` and the entry inside `co_applicants`. |
+
+Rename folders like `customer/` to `applicant/` or `co-applicant/` (or another name containing `applicant`, such as `co-applicant-1/`) so they appear in the report.
+
 Keep working files and reports private. [Storage and cleanup](../SECURITY.md).
